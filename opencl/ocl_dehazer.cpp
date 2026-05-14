@@ -55,15 +55,18 @@ static cv::UMat guidedFilterOCL(const cv::UMat& guide, const cv::UMat& p,
     cv::boxFilter(guide.mul(guide), corr_I,  -1, ks, cv::Point(-1,-1), true, cv::BORDER_REFLECT_101);
     cv::boxFilter(guide.mul(p),     corr_Ip, -1, ks, cv::Point(-1,-1), true, cv::BORDER_REFLECT_101);
 
-    cv::UMat var_I  = corr_I  - mean_I.mul(mean_I);
-    cv::UMat cov_Ip = corr_Ip - mean_I.mul(mean_p);
-    cv::UMat a      = cov_Ip / (var_I + eps);
-    cv::UMat b      = mean_p - a.mul(mean_I);
+    cv::UMat var_I, cov_Ip, a, b, tmp;
+    cv::subtract(corr_I,  mean_I.mul(mean_I), var_I);
+    cv::subtract(corr_Ip, mean_I.mul(mean_p), cov_Ip);
+    cv::add(var_I, cv::Scalar(eps), tmp);
+    cv::divide(cov_Ip, tmp, a);
+    cv::subtract(mean_p, a.mul(mean_I), b);
 
-    cv::UMat mean_a, mean_b;
+    cv::UMat mean_a, mean_b, out;
     cv::boxFilter(a, mean_a, -1, ks, cv::Point(-1,-1), true, cv::BORDER_REFLECT_101);
     cv::boxFilter(b, mean_b, -1, ks, cv::Point(-1,-1), true, cv::BORDER_REFLECT_101);
-    return mean_a.mul(guide) + mean_b;
+    cv::add(mean_a.mul(guide), mean_b, out);
+    return out;
 }
 
 // ── Atmospheric light (CPU — not performance-critical) ────────────────────────
