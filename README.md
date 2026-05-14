@@ -30,9 +30,87 @@ brew install opencv
 sudo apt install libopencv-dev
 ```
 
+**Windows** — see Windows section below.
+
 ---
 
-## Build
+## Windows
+
+### Prerequisites
+
+1. **MSYS2** (recommended) — provides GCC toolchain + pacman package manager.  
+   Download and install from <https://www.msys2.org/>, then open **MSYS2 MinGW 64-bit** shell.
+
+2. Install dependencies inside that shell:
+   ```bash
+   pacman -Syu
+   pacman -S mingw-w64-x86_64-toolchain \
+             mingw-w64-x86_64-cmake \
+             mingw-w64-x86_64-opencv \
+             mingw-w64-x86_64-ninja
+   ```
+
+3. *(Optional)* **CUDA** — install [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads) for Windows. Requires an NVIDIA GPU.
+
+4. *(Optional)* **OpenCL** — ships with GPU drivers (NVIDIA, AMD, Intel). No extra install needed.
+
+### Build (MSYS2 MinGW 64-bit shell)
+
+```bash
+git clone https://github.com/AKHILESHKOTEGAR/dehaze-gpu.git
+cd dehaze-gpu
+mkdir build && cd build
+cmake .. -G "Ninja" -DCMAKE_BUILD_TYPE=Release
+ninja
+```
+
+Binary lands at `build/dehaze.exe`.
+
+### Alternative — Visual Studio + vcpkg
+
+> **Note:** `CMakeLists.txt` uses GCC-only flags (`-O3`, `-Wall`, `-Wextra`). Before building with MSVC, replace that block:
+> ```cmake
+> # replace the CXX flags block with:
+> target_compile_options(dehaze PRIVATE
+>     $<$<COMPILE_LANGUAGE:CXX>:/O2 /W3>
+> )
+> ```
+
+1. Install [vcpkg](https://vcpkg.io/) and OpenCV:
+   ```powershell
+   vcpkg install opencv4:x64-windows
+   ```
+2. Open **Developer PowerShell for VS 2022**:
+   ```powershell
+   git clone https://github.com/AKHILESHKOTEGAR/dehaze-gpu.git
+   cd dehaze-gpu
+   mkdir build; cd build
+   cmake .. -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+   cmake --build . --config Release
+   ```
+   Binary at `build\Release\dehaze.exe`.
+
+### Usage (Windows)
+
+Replace `./build/dehaze` with `.\build\dehaze.exe` (MSYS2) or `.\build\Release\dehaze.exe` (MSVC):
+
+```powershell
+# Single image
+.\build\dehaze.exe -i hazy.jpg -o out.jpg --show -b auto
+
+# Webcam real-time
+.\build\dehaze.exe -i cam --show
+
+# Batch process folder
+.\build\dehaze.exe --batch .\hazy_images\ -b opencl
+```
+
+OpenCL works on Windows with any modern GPU. CUDA requires NVIDIA. CPU backend always available.
+
+---
+
+## Build (macOS / Linux)
 
 ```bash
 git clone https://github.com/AKHILESHKOTEGAR/dehaze-gpu.git
