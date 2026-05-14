@@ -12,6 +12,7 @@
 #endif
 #ifdef HAVE_OPENCL
 #include "ocl_dehazer.hpp"
+#include <opencv2/core/ocl.hpp>
 #endif
 
 // ── Backend helpers ──────────────────────────────────────────────────────────
